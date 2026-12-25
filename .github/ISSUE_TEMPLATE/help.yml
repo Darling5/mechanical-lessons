@@ -1,0 +1,27 @@
+name: 请同行帮忙排查
+description: 分享脱敏现象和已经做过的对照，请同行建议下一步。
+labels: ["互助中"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开讨论区。请勿上传内部资料、源码、图纸或敏感日志。求助帖和评论不进入个人经验收集流程。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题？
+      description: 请写预期、实际现象及复现条件，可补充装配基准、零件尺寸和公差、材料、实际装配顺序。
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: 已排除了什么，卡在哪一步？
+      description: 有回测结果时，欢迎在原帖补上生效条件和未解决的部分。
+  - type: checkboxes
+    id: public-confirmation
+    attributes:
+      label: 公开确认
+      options:
+        - label: 我已检查并确认这些内容可以公开。
+          required: true

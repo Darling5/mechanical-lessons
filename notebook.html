@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src https://api.github.com;form-action 'none'">
+<title>我的结构经验册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#132f32;font:16px/1.6 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:28px 18px 64px}small{letter-spacing:.12em;color:#13635c}
+h1{margin:4px 0;font-size:30px}h2{font-size:20px;margin:0 0 10px}p{margin:6px 0 15px}
+section,article{background:white;border:1px solid #dfe5e2;border-radius:12px;padding:18px;margin:14px 0}
+input,textarea,select,button{font:inherit;max-width:100%;border:1px solid #9eafac;border-radius:6px;padding:8px 10px;background:#fff;color:#163d43}
+textarea,.wide{display:block;width:100%}label{display:block;margin:10px 0}
+button{cursor:pointer;margin:4px 3px 4px 0}button.primary{background:#115c57;color:white;border-color:#115c57}
+button:disabled{opacity:.5;cursor:default}summary,a{color:#10635e;cursor:pointer}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}article h2{overflow-wrap:anywhere}
+#state{color:#74411d}#count{margin-top:14px;font-weight:bold}
+</style><main><small>职业经验册　/　结构工程</small><h1>我的结构经验册</h1>
+<p>写给下次遇到同一问题的自己。可离线使用，关闭页面前请导出备份。页面不会自动保存或上传笔记。</p>
+<section><h2>找回以前的记录</h2>
+<input id="who" aria-label="GitHub 用户名" placeholder="GitHub 用户名"><button id="pull" class="primary">读取我的公开经验</button>
+<p>点击后只向 GitHub 查询该用户名在本库的公开经验帖。不会读取评论、求助或私有库。无需令牌。</p>
+<label>或打开本机 JSON 备份 <input id="file" type="file" accept=".json"></label>
+<div id="state" role="status"></div></section>
+<section><details id="edit"><summary>＋ 写一条本地笔记 / 补充复测</summary>
+<form><label>一句话标题<input id="title" class="wide" required maxlength="150"></label>
+<label>专业主题 <select id="topic"><option>材料与工艺</option><option>尺寸链与公差</option><option>模具与注塑</option><option>紧固与支撑</option><option>密封与防护</option><option>装配与维修</option><option>试产与失效</option><option>其他或跨专业</option></select></label>
+<label>条件与现象<textarea id="case" required rows="3" placeholder="材料、工艺、尺寸与公差、装配顺序、工具空间及受力状态"></textarea></label>
+<label>判断依据、对策和下次先查的动作<textarea id="fix" required rows="3"></textarea></label>
+<label>复测日期、结果和不适用的情况<textarea id="test" rows="2"></textarea></label>
+<button class="primary">保留在当前页面</button><button type="reset">取消</button></form></details></section>
+<input class="wide" id="query" type="search" placeholder="搜关键词、器件、工序或处理方法" aria-label="搜索笔记">
+<label>按主题筛选 <select id="filter"><option value="">所有主题</option><option>材料与工艺</option><option>尺寸链与公差</option><option>模具与注塑</option><option>紧固与支撑</option><option>密封与防护</option><option>装配与维修</option><option>试产与失效</option><option>其他或跨专业</option></select></label>
+<button id="save">备份全部 JSON</button><button id="md">导出当前筛选 Markdown</button>
+<div id="count" role="status"></div><div id="cards"></div>
+</main><script>
+'use strict';
+const $=s=>document.getElementById(s), repo='Darling5/mechanical-lessons', entries=new Map();
+let shown=[],editID=null,dirty=false;
+function node(k,text){let el=document.createElement(k);el.textContent=text;return el}
+function clean(s){return String(s||'').trim()}
+function render(){
+ const q=$('query').value.trim().toLowerCase(),topic=$('filter').value;
+ shown=[...entries.values()].filter(e=>(!topic||e.topic===topic)&&[e.title,e.topic,e.body].join(' ').toLowerCase().includes(q));
+ $('count').textContent='当前 '+shown.length+' 条 / 全部 '+entries.size+' 条';$('cards').replaceChildren();
+ $('save').disabled=!entries.size;$('md').disabled=!shown.length;
+ for(const e of shown){
+  let a=node('article','');a.append(node('small',e.topic+' · '+e.date),node('h2',e.title),node('p',e.body));
+  if(e.number){let link=node('a','打开原帖补充复测 ↗');link.href='https://github.com/'+repo+'/issues/'+e.number;link.target='_blank';link.rel='noreferrer';a.append(link)}
+  else {let b=node('button','编辑 / 记录复测');b.onclick=()=>{editID=e.id;for(let k of ['title','topic','case','fix','test'])$(k).value=e[k];$('edit').open=true;$('title').focus()};a.append(b)}
+  $('cards').append(a)
+ }
+}
+function local(fields,id){let e={id,topic:fields.topic,title:fields.title,date:fields.date,case:fields.case,fix:fields.fix,test:fields.test||''};e.body='现场　'+e.case+'\n对策　'+e.fix+'\n复测　'+(e.test||'待复测');return e}
+const form=document.querySelector('form');
+form.onreset=()=>{editID=null};
+form.onsubmit=e=>{e.preventDefault();let id=editID||'local-'+crypto.randomUUID();entries.set(id,local(Object.fromEntries(['title','topic','case','fix','test'].map(k=>[k,$(k).value]).concat([['date',new Date().toLocaleDateString('sv-SE')]])),id));dirty=true;form.reset();$('edit').open=false;$('filter').value=$('query').value='';render()};
+$('query').oninput=render;$('filter').onchange=render;
+$('pull').onclick=async()=>{
+ const user=clean($('who').value);
+ if(!/^[A-Za-z0-9-]{1,39}$/.test(user))return $('state').textContent='请输入 GitHub 用户名，无需密码。';
+ $('pull').disabled=true;$('state').textContent='正在读取公开经验…';
+ try{
+ let found=[];
+ for(let page=1;;page++){
+ const r=await fetch('https://api.github.com/repos/'+repo+'/issues?state=all&creator='+user+'&per_page=100&page='+page,{credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error();const rows=await r.json();
+ for(let t of rows){
+ if(t.pull_request||t.user?.login?.toLowerCase()!==user.toLowerCase()||!Number.isSafeInteger(t.number))continue;
+ let body=clean(t.body);if(!body.includes('### 什么情况下遇到了什么问题？'))continue;
+ let topic=body.match(/### 涉及哪个环节？\s*([^\r\n]+)/)?.[1]||'其他或跨专业';
+ if(![...$('topic').options].some(x=>x.value===topic))topic='其他或跨专业';
+ found.push({id:'gh-'+t.number,number:t.number,topic,date:t.updated_at.slice(0,10),title:t.title,body:body.split('### 公开确认')[0].trim()})
+ }
+ if(rows.length<100)break
+ }
+ for(let e of found)entries.set(e.id,e);render();$('state').textContent='从公开库读到 '+found.length+' 条。可导出备份。'
+ }catch{$('state').textContent='读取失败。请核对用户名、网络或 GitHub 访问频率。原有笔记保留。'}finally{$('pull').disabled=false}
+};
+$('file').onchange=async ev=>{
+ try{let j=JSON.parse(await ev.target.files[0].text());if(j.repo!==repo||!Array.isArray(j.entries))throw Error();
+ const batch=j.entries.map(e=>{
+ if(!['topic','title','date','id','body'].every(k=>typeof e[k]==='string'))throw Error();
+ if(Number.isSafeInteger(e.number)&&e.id==='gh-'+e.number)return e;
+ if(!e.id.startsWith('local-')||!['case','fix','test'].every(k=>typeof e[k]==='string'))throw Error();return local(e,e.id)});
+ let n=0;for(let e of batch)if(!entries.has(e.id)){entries.set(e.id,e);n++}render();$('state').textContent='恢复 '+n+' 条，同编号保留当前记录。'
+ }catch{$('state').textContent='请选择本专业经验册导出的 JSON 文件。'}ev.target.value=''
+};
+function download(data,ext){const a=node('a','');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download='mechanical-lessons.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('save').onclick=()=>{download(JSON.stringify({repo,entries:[...entries.values()]},null,2),'json');dirty=false};
+$('md').onclick=()=>download('# 我的结构经验册\n\n'+shown.map(e=>'## '+e.title.replace(/[<>]/g,'')+'\n\n'+e.topic+' · '+e.date+'\n\n'+e.body.split('\n').map(l=>'    '+l).join('\n')+(e.number?'\n\nhttps://github.com/'+repo+'/issues/'+e.number:'')).join('\n\n'),'md');
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};render()
+</script></html>

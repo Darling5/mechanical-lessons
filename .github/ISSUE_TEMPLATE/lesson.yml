@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **提交后任何人都能看到。** 请先脱敏，包括标题和附件。
+        **公开经验会被每周整理，供维护者的个人非公开 Agent 经验库复核、提炼和追溯。** 仅提交有权公开和分享的内容，先脱敏。只想自己留存请使用首页个人经验册，求助请用另一份表单。
         标题建议写出触发条件和现象，例如「单件尺寸合格，装上支架后螺钉仍然拧不紧」。
   - type: dropdown
     id: area
@@ -39,13 +39,6 @@ body:
   - type: textarea
     id: evidence
     attributes:
-      label: 有哪些验证结果或适用限制？
+      label: 复测结果与适用限制（公开经验，参与每周整理）
       description: 实测尺寸和单位、样件数量、剖面、试装或试验条件。区分仿真和实物。
       placeholder: 改用薄壁套筒后样件能装上，产线工具能否通用还需核实。
-  - type: checkboxes
-    id: public-confirmation
-    attributes:
-      label: 公开确认
-      options:
-        - label: 我已检查标题、正文和附件，确认有权公开，且已移除敏感信息。
-          required: true

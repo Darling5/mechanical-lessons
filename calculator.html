@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>装配间隙极限估算</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#152f34;font:16px/1.65 system-ui,sans-serif}main{max-width:720px;margin:4vh auto;padding:22px}small{color:#006856;font-weight:700;letter-spacing:.12em}h1{font-size:clamp(24px,5vw,34px);margin:.3em 0 .65em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}input,button{font:inherit;border:1px solid #acbfbd;border-radius:8px;padding:10px 12px;color:inherit;background:white}input{display:block;width:100%;margin-top:4px;font-size:20px;font-variant-numeric:tabular-nums}button{cursor:pointer;padding:6px 16px}output{display:block;background:#084f49;color:white;margin:22px 0;padding:20px;border-radius:12px}output.warn{background:#843d1a}b{font-size:clamp(21px,4vw,30px);display:block}p{color:#40575b}h2{font-size:17px;margin:1.3em 0 0}p{margin-top:5px}
+</style><main><small>工程互助 · 离线计算</small><h1>装配间隙极限估算</h1><form><section><label>腔体净宽 (mm)<input id="a" value="20" type="number" min="0" max="1000000000" step="any" required></label><label>净宽双向公差 ± (mm)<input id="ta" value="0.15" type="number" min="0" max="1000000000" step="any" required></label><label>零件宽度 (mm)<input id="b" value="19.8" type="number" min="0" max="1000000000" step="any" required></label><label>零件双向公差 ± (mm)<input id="tb" value="0.1" type="number" min="0" max="1000000000" step="any" required></label><label>所需最小总间隙 (mm)<input id="g" value="0.1" type="number" min="0" max="1000000000" step="any" required></label></section>
+<output aria-live="polite"></output><button type="reset">恢复算例</button></form>
+<h2>计算范围</h2><p>一维刚性配合，两尺寸采用对称公差。最小总间隙为最小净宽减最大零件宽，最大值反向组合。未考虑偏心、形位、翘曲、温度和夹紧变形，不能直接推出单边间隙。</p><h2>回测建议</h2><p>保留配对编号，记录实测间隙、接触印迹和装拆顺序。实物试装、受力和模具刀路分开验证。</p></main><script>
+const form=document.querySelector('form'),out=document.querySelector('output');
+function calculate(a,ta,b,tb,g){
+if(ta>=a||tb>=b)return null;
+const lo=a-b-ta-tb,hi=a-b+ta+tb;
+return [lo.toFixed(3)+' 至 '+hi.toFixed(3)+' mm',lo< -1e-9?'极限组合可能干涉':lo+1e-9<g?'最小间隙未达目标':'一维总间隙满足输入目标','名义总间隙 '+(a-b).toFixed(3)+' mm',lo+1e-9<g]
+}
+function update(){
+ const items=[...form.querySelectorAll('input')];
+ const ans=items.every(el=>el.validity.valid && (el.valueAsNumber>0 || ['ta','tb','g','free','ms'].includes(el.id)))?calculate(...items.map(el=>el.valueAsNumber)):null;
+ const [a,b,c,bad]=ans||['请检查输入','检查数值、单位和范围，所有输入项均需填写。','',true];
+ out.classList.toggle('warn',bad);out.replaceChildren();
+ for(const [tag,value] of [['b',a],['div',b],['div',c]]){const n=document.createElement(tag);n.textContent=value;out.append(n)}
+}
+form.oninput=update;form.onsubmit=e=>e.preventDefault();form.onreset=()=>setTimeout(update,0);update();
+</script></html>
