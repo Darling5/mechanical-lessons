@@ -1,0 +1,51 @@
+name: 分享一条结构工程经验
+description: 记录一次排障、返工或有效做法，根因未知也可以提交。
+labels: ["待复核"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **提交后任何人都能看到。** 请先脱敏，包括标题和附件。
+        标题建议写出触发条件和现象，例如「单件尺寸合格，装上支架后螺钉仍然拧不紧」。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及哪个环节？
+      options:
+      - 材料与工艺
+      - 尺寸链与公差
+      - 模具与注塑
+      - 紧固与支撑
+      - 密封与防护
+      - 装配与维修
+      - 试产与失效
+      - 其他或跨专业
+  - type: textarea
+    id: symptom
+    attributes:
+      label: 什么情况下遇到了什么问题？
+      description: 可按需补充材料、工艺、尺寸与公差、装配顺序、工具空间及受力状态。
+      placeholder: 支架贴合时螺钉能穿孔，套筒却被旁边的折边挡住。
+    validations:
+      required: true
+  - type: textarea
+    id: action
+    attributes:
+      label: 试过什么？下次你会先检查什么？
+      description: 写下有效做法、走过的弯路或还没排除的猜想。暂时没解决也可以写。
+      placeholder: 下次把量产工具外径和进退路径带入装配检查，同时模拟拆卸。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 有哪些验证结果或适用限制？
+      description: 实测尺寸和单位、样件数量、剖面、试装或试验条件。区分仿真和实物。
+      placeholder: 改用薄壁套筒后样件能装上，产线工具能否通用还需核实。
+  - type: checkboxes
+    id: public-confirmation
+    attributes:
+      label: 公开确认
+      options:
+        - label: 我已检查标题、正文和附件，确认有权公开，且已移除敏感信息。
+          required: true
