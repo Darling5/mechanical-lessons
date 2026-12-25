@@ -12,8 +12,13 @@ button{cursor:pointer;margin:4px 3px 4px 0}button.primary{background:#115c57;col
 button:disabled{opacity:.5;cursor:default}summary,a{color:#10635e;cursor:pointer}
 article p{white-space:pre-wrap;overflow-wrap:anywhere}article h2{overflow-wrap:anywhere}
 #state{color:#74411d}#count{margin-top:14px;font-weight:bold}
+#examples summary{font-weight:600;padding:10px 0;overflow-wrap:anywhere}#examples details+details{border-top:1px solid #dfe5e2}
+#examples p{overflow-wrap:anywhere}#examples a{display:block;margin:8px 0}#examples h2{margin:0}
 </style><main><small>职业经验册　/　结构工程</small><h1>我的结构经验册</h1>
 <p>写给下次遇到同一问题的自己。可离线使用，关闭页面前请导出备份。页面不会自动保存或上传笔记。</p>
+<section id="examples"><h2>工程经验 · 7 条</h2>
+<input id="lookup" type="search" class="wide" aria-label="搜索内置经验" placeholder="按现象、主题或关键词找排查步骤">
+<div id="results"></div></section>
 <section><h2>找回以前的记录</h2>
 <input id="who" aria-label="GitHub 用户名" placeholder="GitHub 用户名"><button id="pull" class="primary">读取我的公开经验</button>
 <p>点击后只向 GitHub 查询该用户名在本库的公开经验帖。不会读取评论、求助或私有库。无需令牌。</p>
@@ -50,7 +55,8 @@ function render(){
 }
 function local(fields,id){let e={id,topic:fields.topic,title:fields.title,date:fields.date,case:fields.case,fix:fields.fix,test:fields.test||''};e.body='现场　'+e.case+'\n对策　'+e.fix+'\n复测　'+(e.test||'待复测');return e}
 const form=document.querySelector('form');
-form.onreset=()=>{editID=null};
+const caseHint=$('case').placeholder;
+form.onreset=()=>{editID=null;$('case').placeholder=caseHint;$('test').placeholder=''};
 form.onsubmit=e=>{e.preventDefault();let id=editID||'local-'+crypto.randomUUID();entries.set(id,local(Object.fromEntries(['title','topic','case','fix','test'].map(k=>[k,$(k).value]).concat([['date',new Date().toLocaleDateString('sv-SE')]])),id));dirty=true;form.reset();$('edit').open=false;$('filter').value=$('query').value='';render()};
 $('query').oninput=render;$('filter').onchange=render;
 $('pull').onclick=async()=>{
@@ -86,5 +92,29 @@ $('file').onchange=async ev=>{
 function download(data,ext){const a=node('a','');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download='mechanical-lessons.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('save').onclick=()=>{download(JSON.stringify({repo,entries:[...entries.values()]},null,2),'json');dirty=false};
 $('md').onclick=()=>download('# 我的结构经验册\n\n'+shown.map(e=>'## '+e.title.replace(/[<>]/g,'')+'\n\n'+e.topic+' · '+e.date+'\n\n'+e.body.split('\n').map(l=>'    '+l).join('\n')+(e.number?'\n\nhttps://github.com/'+repo+'/issues/'+e.number:'')).join('\n\n'),'md');
+const library=[{"title":"柱底悬空 0.2 mm，为什么检查没报警？","topic":"紧固与支撑","kind":"几何实测","first":"指定柱和底板，单独查间隙与底面覆盖","story":"用 30 × 30 × 2 mm 的平板和半径 3 mm、高 8 mm 的圆柱做几何回归。柱底由贴合改为上移 0.2 mm，所测版本默认检查没有告警，指定两件查询才读到 0.2 mm。","action":"把柱放回板面，再从板中心横移 17.8 mm。板边距中心 15 mm，柱外缘在 20.8 mm，越界 5.8 mm。此时引擎仍报告 FlushContact，因为还有一小段搭边。","bound":"对要求完整支撑的柱，分别验证轴向间隙和底面覆盖。此例仅验证指定版本的几何行为，0.2 mm 是人为设置的测试输入。承载、材料变形及允许偏差需另验。","fields":"零件对 / 轴向间隙 / 最小边距 / 缺口 / 支撑要求","src":["Sculta 本例所用版本","https://github.com/wrong-nebula/sculta/tree/729f70ed2d481e4f271a4d2ef160ddcc878a7669"]},{"title":"同为 M2，长一毫米为什么可能锁不紧？","topic":"尺寸链与公差","kind":"尺寸复算","first":"从螺钉头下的承压面算起","story":"统一螺钉长度时容易漏掉沉孔。用一组演算尺寸说明，盖厚 2.6 mm、平底沉孔深 0.9 mm、盲孔名义深 5.3 mm。头下标长，盖与柱端贴合，无垫圈。","action":"实际夹持厚度为 2.6 − 0.9 = 1.7 mm。长 6 mm 时伸入 4.3 mm，孔底余量 1.0 mm。长 7 mm 时伸入 5.3 mm，名义余量归零。","bound":"分别用最长螺钉配最薄夹层、最短螺钉配最厚夹层检查触底和有效啮合。计入倒角、螺纹不完整段、孔底形状与垫圈。还需试锁确认夹紧状态，沉头螺钉应重新选标长基准。","fields":"头下长 / 夹持厚度 / 可用孔深 / 孔底余量 / 有效啮合 / 试锁","src":null},{"title":"深槽加了圆角，模具刀具还是进不去？","topic":"模具与注塑","kind":"评审复盘","first":"先在模仁上画最窄和最深两个截面","story":"评审靠墙柱和加强筋时，只看塑件圆角会漏掉模仁加工侧的深窄区域。即便塑件能沿预定方向脱出，加工刀柄仍可能碰壁。","action":"先标分型和抽芯方向，再从模仁加工方向量最窄开口、最大深度和内角。把刀刃、避空颈和刀柄一起放到进刀、转角和退刀位置，查伸出量和排屑空间。","bound":"若只能靠加长伸出避开，继续核对刚性与挠曲，比较移柱、改筋、镶件或电加工。缺实际刀具和装夹资料时，保留为待模厂 CAM 复核。","fields":"钢件截面 / 最窄处 / 深度 / 内角 / 刀组和伸出 / 最小间隙","src":["Harvey Performance 刀具伸出与挠曲","https://www.harveyperformance.com/in-the-loupe/tool-deflection-remedies/"]},{"title":"侧孔穿过加强筋，锁盖力往哪里走？","topic":"紧固与支撑","kind":"评审复盘","first":"从螺钉头沿承压面一直追到壳底","story":"正视图里柱旁有筋，剖开后却可能在侧孔处中断。合并为一个实体也可能只剩一条很薄的连接。","action":"沿柱轴做两个相互垂直的剖面，再剖过侧孔中心和孔两侧。依次标出螺钉头、垫圈、被夹件、柱端、筋根和底壁。标出最薄位置与载荷偏离柱轴的方向。","bound":"若靠侧壁承力，需说明连续路径。改筋后复查拔模、厚胶、刀路和相邻件。几何连通只回答有没有连接，试锁变形和重复装拆需要样件证据。","fields":"锁点 / 受力方向 / 剩余截面 / 支撑路径 / 锁前锁后位移","src":["Protolabs 加强筋设计","https://www.protolabs.com/resources/design-tips/design-stronger-molded-parts/"]},{"title":"周圈有密封圈，附件孔还会漏吗？","topic":"密封与防护","kind":"评审复盘","first":"从孔口单独画一条通向内腔的路径","story":"背板周圈只覆盖其所在的接缝。附件孔穿过背板时，水还可能沿柱外径与孔壁的间隙进入。硬隔圈即使能托住附件，也未必封住这条路径。","action":"画外侧到内侧的轴向剖面。分别标出硬限位、避让台阶、实际承压面与弹性密封面。径向方案检查偏心后最松侧和最紧侧，端面方案检查压紧量和背板翘曲。","bound":"分别核对螺纹是否贯通、装入时有无锐边刮圈、拆掉附件后密封是否仍成立。按目标工况分路径检漏，再做整机验证。剖面无法证明防护等级。","fields":"孔位 / 湿侧与干侧 / 压缩方向 / 最松最紧截面 / 拆附件后检漏","src":["Parker O 形圈手册","https://www.parker.com/content/dam/Parker-com/Literature/Praedifa/Catalogs/Catalog_O-Ring-Handbook_PTD5705-EN.pdf"]},{"title":"船形开关开孔对了，卡扣却弹不出来","topic":"装配与维修","kind":"装配复盘","first":"先量安装边的实际夹板厚度","story":"只把开关外框放进壳体，看不见弹翼压入、越过板边再恢复时所需的空间。内侧台阶、筋或焊片也可能挡住行程。","action":"从选定料号的安装图核对开孔、圆角和允许夹板厚度。沿压入方向叠放自由、收拢和锁定三个状态，加入端子、线束和背面拆卸工具，再用样件按顺序试装。","bound":"若能压入却不回弹，检查局部厚度与弹翼后方空间。若已扣住仍翘起，检查外框承压面和倒角。扩大开孔前确认保留的卡接量。","fields":"开关版本 / 局部板厚 / 弹翼行程 / 最小避空 / 拆装结果","src":null},{"title":"天线座放得下，螺母却没法拧","topic":"装配与维修","kind":"装配复盘","first":"把扳手和线缆也放进装配图","story":"穿墙座靠近锁盖柱时，静态外形可以完全不碰，实际装配仍可能卡在垫圈套入、螺母起扣或工具换位。装好后也可能挡住拆盖螺钉。","action":"按实选零件画完整穿墙叠层，核对内外朝向及有效螺纹。依次演示插入、套垫、起扣、扳手摆动、接线、关盖，再按售后顺序逆向拆一次。","bound":"若只有先装天线才可拧紧，把顺序写入工艺并复查维修条件。换薄螺母或挪柱后重算啮合、密封和承力，线缆弯曲条件取实际规格。","fields":"穿墙厚度 / 可用螺纹 / 工具包络 / 线缆路径 / 首个受阻动作","src":null}];
+function examples(){
+ const q=$('lookup').value.trim().toLowerCase().split(/\s+/);
+ const root=$('results');root.replaceChildren();
+ for(const r of library){
+  const text=[r.title,r.topic,r.kind,r.first,r.story,r.action,r.bound,r.fields].join(' ').toLowerCase();
+  if(!q.every(k=>text.includes(k)))continue;
+  const d=node('details','');
+  d.append(node('summary',r.title),node('small',r.topic+' · '+r.kind),node('h2',r.first),node('p',r.story),node('strong','怎样做对照'),node('p',r.action),node('strong','判断与限制'),node('p',r.bound));
+  if(r.src){const link=node('a',r.src[0]+' ↗');link.href=r.src[1];link.target='_blank';link.rel='noreferrer';d.append(link)}
+  const b=node('button','用这条做复测');b.className='primary';
+  b.onclick=()=>{
+   if((editID||['title','case','fix','test'].some(k=>$(k).value.trim()))&&!confirm('编辑区还有内容。用新的复测模板替换当前编辑内容？'))return;
+   form.reset();$('title').value=r.title;$('topic').value=r.topic;
+   $('fix').value='参考步骤（待验证）　'+r.first+'。'+r.action+'\n判断与限制　'+r.bound;
+   $('case').value='';$('case').placeholder='写下这次实际遇到的现象和条件';
+   $('test').placeholder=r.fields;
+   $('edit').open=true;$('case').focus();$('edit').scrollIntoView({block:'start'});
+  };
+  d.append(node('p','复测时记录　'+r.fields),b);root.append(d)
+ }
+ if(!root.children.length)root.append(node('p','没有找到，试试缩短关键词。'));
+}
+$('lookup').oninput=examples;examples();
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};render()
 </script></html>

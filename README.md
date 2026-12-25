@@ -2,6 +2,22 @@
 
 [**我的公开经验**](https://github.com/Darling5/mechanical-lessons/issues?q=is%3Aissue%20author%3A%40me%20%22什么情况下遇到了什么问题%22%20in%3Abody)　·　[下载个人经验册](https://github.com/Darling5/mechanical-lessons/raw/refs/heads/main/notebook.html)　·　[写一条公开经验](https://github.com/Darling5/mechanical-lessons/issues/new?template=lesson.yml)
 
+## 遇到类似问题，先查哪一步？
+
+从工程复盘和评审清单中整理的 7 条公开笔记。点问题看对照步骤、判断依据和复测记录。
+
+| 遇到的问题 | 先做什么 | 依据 |
+| --- | --- | --- |
+| [柱底悬空 0.2 mm，为什么检查没报警？](cases/01.md) | 指定柱和底板，单独查间隙与底面覆盖 | 几何实测 |
+| [同为 M2，长一毫米为什么可能锁不紧？](cases/02.md) | 从螺钉头下的承压面算起 | 尺寸复算 |
+| [深槽加了圆角，模具刀具还是进不去？](cases/03.md) | 先在模仁上画最窄和最深两个截面 | 评审复盘 |
+| [侧孔穿过加强筋，锁盖力往哪里走？](cases/04.md) | 从螺钉头沿承压面一直追到壳底 | 评审复盘 |
+| [周圈有密封圈，附件孔还会漏吗？](cases/05.md) | 从孔口单独画一条通向内腔的路径 | 评审复盘 |
+| [船形开关开孔对了，卡扣却弹不出来](cases/06.md) | 先量安装边的实际夹板厚度 | 装配复盘 |
+| [天线座放得下，螺母却没法拧](cases/07.md) | 把扳手和线缆也放进装配图 | 装配复盘 |
+
+[下载离线经验册](https://github.com/Darling5/mechanical-lessons/raw/refs/heads/main/notebook.html) 后可搜这 7 条。点「用这条做复测」生成个人记录，填上自己的工况和结果。内置内容单独显示，备份只保存你的记录。
+
 ## 给自己留一份能复用的记录
 
 - **自己记。** 将个人经验册保存为 HTML，用浏览器打开。从「写一条本地笔记」开始，记录材料、工艺、尺寸与公差、装配顺序、工具空间及受力状态。这些笔记只在当前页面，关闭前点「备份全部 JSON」，下次打开备份即可接着写。请把备份保存在自己的目录。
